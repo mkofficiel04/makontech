@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MAKON TECH — La tech pour tous au Sénégal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & VARIABLES ───────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:   #070710;
+      --dark:    #0d0d1e;
+      --card:    #111128;
+      --card2:   #161630;
+      --border:  rgba(255,255,255,0.07);
+      --blue:    #00d4ff;
+      --bluedim: rgba(0,212,255,0.10);
+      --glow:    rgba(0,212,255,0.22);
+      --white:   #eeeeff;
+      --muted:   #7777aa;
+      --green:   #00e5a0;
+      --red:     #ff4d6d;
+      --radius:  12px;
+      --ease:    cubic-bezier(.4,0,.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ───────────────────────── */
+    .cursor {
+      position: fixed; width: 10px; height: 10px;
+      background: var(--blue); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .1s, width .25s var(--ease), height .25s var(--ease), background .25s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid rgba(0,212,255,0.4); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .12s var(--ease), width .3s var(--ease), height .3s var(--ease);
+    }
+    body:hover .cursor { opacity: 1; }
+    a:hover ~ .cursor, button:hover ~ .cursor { width: 18px; height: 18px; }
+
+    /* ── SCROLLBAR ───────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,212,255,0.3); }
+    ::selection { background: var(--blue); color: var(--black); }
+
+    /* ── NOISE OVERLAY ───────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9990;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; opacity: .45;
+    }
+
+    /* ── HEADER ──────────────────────────────── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      background: rgba(7,7,16,0.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 20px;
+      letter-spacing: .12em; color: var(--blue);
+      text-transform: uppercase; text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 10px var(--blue);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 8px var(--blue); transform: scale(1); }
+      50%      { box-shadow: 0 0 18px var(--blue); transform: scale(1.3); }
+    }
+    nav { display: flex; align-items: center; gap: 6px; }
+    nav a {
+      color: var(--muted); font-size: 13px; font-weight: 500;
+      text-decoration: none; padding: 6px 14px; border-radius: 20px;
+      transition: color .2s, background .2s;
+    }
+    nav a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+    .nav-cta {
+      background: var(--blue) !important; color: var(--black) !important;
+      font-weight: 700 !important; padding: 7px 18px !important;
+      border-radius: 20px !important;
+      box-shadow: 0 0 20px var(--glow);
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 24px var(--glow) !important; }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--white); border-radius: 2px;
+      transition: all .3s;
+    }
+    .mobile-menu {
+      display: none; position: fixed; inset: 64px 0 0 0;
+      background: rgba(7,7,16,0.98); z-index: 899;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 24px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family:'Syne',sans-serif; font-size: 22px; font-weight: 700; color: var(--white); text-decoration: none; }
+    .mobile-menu a:hover { color: var(--blue); }
+
+    /* ── HERO ────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 5vw 80px;
+      position: relative; overflow: hidden;
+    }
+    /* Grid bg */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    /* Glow orbs */
+    .hero::after {
+      content: '';
+      position: absolute; top: 20%; left: 30%;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .orb2 {
+      position: absolute; bottom: 10%; right: 10%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bluedim); border: 0.5px solid rgba(0,212,255,0.25);
+      color: var(--blue); font-size: 11px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 28px;
+    }
+    .hero-tag::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); animation: pulse 2s infinite;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(38px, 6vw, 72px);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--blue), #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted); font-size: 17px;
+      max-width: 520px; margin-bottom: 36px; line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--blue); color: var(--black);
+      font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px;
+      padding: 14px 28px; border-radius: var(--radius); border: none;
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 0 30px var(--glow);
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+      display: inline-block;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px var(--glow); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px;
+      padding: 13px 28px; border-radius: var(--radius);
+      border: 0.5px solid rgba(255,255,255,0.15);
+      cursor: pointer; text-decoration: none;
+      display: inline-block;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--blue); background: var(--bluedim); }
+    /* Stats flottants */
+    .hero-stats {
+      display: flex; gap: 32px; margin-top: 48px;
+      padding-top: 32px; border-top: 0.5px solid var(--border);
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+      color: var(--white); line-height: 1;
+    }
+    .stat-val span { color: var(--blue); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    /* Floating phone */
+    .hero-visual {
+      position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 12px;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(-50%) translateY(0); }
+      50%      { transform: translateY(-50%) translateY(-16px); }
+    }
+    .phone-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px; padding: 20px;
+      width: 240px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .phone-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .phone-icon { font-size: 36px; }
+    .phone-name { font-family:'Syne',sans-serif; font-size: 14px; font-weight: 700; color: var(--white); }
+    .phone-brand { font-size: 11px; color: var(--muted); }
+    .phone-price { font-family:'Syne',sans-serif; font-size: 20px; font-weight: 800; color: var(--blue); }
+    .phone-badge {
+      display: inline-block; background: var(--bluedim);
+      border: 0.5px solid rgba(0,212,255,0.2);
+      color: var(--blue); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px; margin-top: 6px;
+    }
+    .notif-card {
+      background: var(--card2);
+      border: 0.5px solid rgba(0,229,160,0.2);
+      border-radius: 12px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      width: 240px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .notif-icon { font-size: 20px; }
+    .notif-text { font-size: 12px; color: var(--green); font-weight: 500; }
+    .notif-sub { font-size: 10px; color: var(--muted); }
+
+    /* ── CATEGORIES ──────────────────────────── */
+    section { padding: 80px 5vw; }
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif; font-size: clamp(26px,4vw,42px);
+      font-weight: 800; letter-spacing: -.02em;
+      color: var(--white); margin-bottom: 40px;
+    }
+    .section-title span { color: var(--blue); }
+    .cats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+    .cat-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px; text-align: center;
+      cursor: pointer; transition: all .25s var(--ease);
+      text-decoration: none; display: block;
+    }
+    .cat-card:hover {
+      border-color: rgba(0,212,255,0.35);
+      background: var(--card2);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .cat-icon { font-size: 32px; margin-bottom: 10px; }
+    .cat-name { font-size: 13px; font-weight: 500; color: var(--white); }
+    .cat-count { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* ── PRODUITS ────────────────────────────── */
+    .products-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+    }
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ftab {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      border: 0.5px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer;
+      transition: all .2s;
+    }
+    .ftab.active { background: var(--blue); color: var(--black); border-color: var(--blue); }
+    .ftab:hover:not(.active) { border-color: rgba(0,212,255,0.3); color: var(--white); }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .prod-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: all .25s var(--ease);
+      position: relative;
+    }
+    .prod-card:hover {
+      border-color: rgba(0,212,255,0.28);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
+    .prod-img {
+      height: 160px; background: var(--card2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px; position: relative; overflow: hidden;
+    }
+    .prod-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at center, rgba(0,212,255,0.07) 0%, transparent 70%);
+    }
+    .prod-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--blue); color: var(--black);
+      font-size: 9px; font-weight: 700; padding: 3px 8px;
+      border-radius: 4px; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .prod-badge.sale { background: var(--red); color: white; }
+    .prod-info { padding: 14px; }
+    .prod-name {
+      font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
+      color: var(--white); margin-bottom: 4px; line-height: 1.3;
+    }
+    .prod-desc { font-size: 11px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .prod-footer { display: flex; align-items: center; justify-content: space-between; }
+    .prod-price {
+      font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--blue);
+    }
+    .prod-price-old { font-size: 11px; color: var(--muted); text-decoration: line-through; display: block; }
+    .add-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--blue); color: var(--black);
+      border: none; font-size: 18px; font-weight: 300;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all .2s var(--ease);
+      box-shadow: 0 0 14px var(--glow);
+    }
+    .add-btn:hover { transform: scale(1.15) rotate(90deg); box-shadow: 0 0 24px var(--glow); }
+    .prod-card.hidden { display: none; }
+
+    /* ── POURQUOI MAKON ──────────────────────── */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .why-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 28px 24px;
+      transition: border-color .25s;
+    }
+    .why-card:hover { border-color: rgba(0,212,255,0.25); }
+    .why-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--bluedim); border: 0.5px solid rgba(0,212,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 16px;
+    }
+    .why-title { font-family:'Syne',sans-serif; font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .why-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── BANNIÈRE PROMO ──────────────────────── */
+    .promo-banner {
+      background: linear-gradient(135deg, #091820 0%, #0e0e2e 50%, #120820 100%);
+      border: 0.5px solid rgba(0,212,255,0.15);
+      border-radius: 20px; padding: 52px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 32px;
+      position: relative; overflow: hidden;
+    }
+    .promo-banner::before {
+      content: '';
+      position: absolute; top: -80px; right: -80px;
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .promo-left { position: relative; z-index: 1; }
+    .promo-tag {
+      display: inline-block; background: var(--red);
+      color: white; font-size: 10px; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 4px; margin-bottom: 14px;
+    }
+    .promo-title {
+      font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+      color: var(--white); margin-bottom: 8px; line-height: 1.1;
+    }
+    .promo-sub { font-size: 15px; color: var(--muted); }
+    .promo-right { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .countdown {
+      display: flex; gap: 8px;
+    }
+    .count-box {
+      background: var(--card); border: 0.5px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; text-align: center; min-width: 56px;
+    }
+    .count-num {
+      font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+      color: var(--blue); line-height: 1;
+    }
+    .count-lbl { font-size: 9px; color: var(--muted); margin-top: 3px; letter-spacing: .06em; text-transform: uppercase; }
+
+    /* ── CONTACT / COMMANDER ─────────────────── */
+    .contact-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
+    }
+    .contact-info h2 { font-family:'Syne',sans-serif; font-size: 32px; font-weight: 800; color: var(--white); margin-bottom: 16px; }
+    .contact-info p { color: var(--muted); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+    .contact-ways { display: flex; flex-direction: column; gap: 10px; }
+    .cway {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 0.5px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .cway-icon { font-size: 20px; }
+    .cway-label { font-size: 11px; color: var(--muted); }
+    .cway-val { font-size: 14px; font-weight: 500; color: var(--white); }
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--card); border: 0.5px solid var(--border);
+      border-radius: 8px; padding: 12px 14px;
+      color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+    }
+    .form-group select option { background: var(--card); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .submit-btn {
+      background: var(--blue); color: var(--black);
+      font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px;
+      padding: 14px; border-radius: 10px; border: none;
+      cursor: pointer; transition: all .2s var(--ease);
+      box-shadow: 0 0 24px var(--glow);
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 32px var(--glow); }
+
+    /* ── FOOTER ──────────────────────────────── */
+    footer {
+      background: var(--dark);
+      border-top: 0.5px solid var(--border);
+      padding: 56px 5vw 28px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+      margin-bottom: 48px;
+    }
+    .footer-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+      color: var(--blue); letter-spacing: .1em; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .footer-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .social-row { display: flex; gap: 8px; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--card); border: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; text-decoration: none;
+      transition: border-color .2s, background .2s;
+    }
+    .social-btn:hover { border-color: rgba(0,212,255,0.35); background: var(--bluedim); }
+    .footer-col h4 {
+      font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+      color: var(--white); letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-col ul li a {
+      font-size: 13px; color: var(--muted); text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-col ul li a:hover { color: var(--blue); }
+    .footer-bottom {
+      border-top: 0.5px solid var(--border); padding-top: 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: 12px; color: var(--muted); }
+    .footer-bottom span { color: var(--blue); }
+
+    /* ── TOAST ───────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9900;
+      background: var(--card2); border: 0.5px solid rgba(0,229,160,0.3);
+      border-radius: 12px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 10px;
+      transform: translateY(80px); opacity: 0;
+      transition: all .3s var(--ease);
+      max-width: 280px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 18px; }
+    .toast-text { font-size: 13px; color: var(--green); font-weight: 500; }
+
+    /* ── CART BADGE ──────────────────────────── */
+    .cart-btn {
+      position: relative; background: var(--card);
+      border: 0.5px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; cursor: pointer; font-size: 18px;
+      transition: all .2s;
+    }
+    .cart-btn:hover { border-color: rgba(0,212,255,0.3); }
+    .cart-count {
+      position: absolute; top: -6px; right: -6px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue); color: var(--black);
+      font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(0);
+      transition: all .2s var(--ease);
+    }
+    .cart-count.visible { opacity: 1; transform: scale(1); }
+
+    /* ── ANIMATIONS D'ENTRÉE ─────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-visual { display: none; }
+      .contact-wrap { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav.desktop { display: none; }
+      .hamburger { display: flex; }
+      .hero { padding: 100px 5vw 60px; }
+      .hero h1 { font-size: 36px; }
+      .hero-stats { gap: 20px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .promo-banner { padding: 32px 24px; }
+      .promo-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">🛒</span>
+  <span class="toast-text">Produit ajouté au panier !</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <span class="logo-dot"></span>
+    MAKON TECH
+  </a>
+  <nav class="desktop">
+    <a href="#produits">Produits</a>
+    <a href="#categories">Catégories</a>
+    <a href="#contact">Commander</a>
+    <a href="#contact" class="nav-cta">Contact →</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="cart-btn" onclick="openCart()">
+      🛒
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="hamburger" id="ham" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#produits" onclick="toggleMenu()">Produits</a>
+  <a href="#categories" onclick="toggleMenu()">Catégories</a>
+  <a href="#contact" onclick="toggleMenu()">Commander</a>
+  <a href="#contact" onclick="toggleMenu()" style="color:var(--blue)">Nous contacter →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb2"></div>
+  <div class="hero-content reveal">
+    <div class="hero-tag">Livraison partout au Sénégal</div>
+    <h1>La tech pour<br/>tous les<br/><em>Sénégalais</em></h1>
+    <p>Téléphones, ordinateurs, accessoires et bien plus — les meilleures marques au meilleur prix, livrés directement chez vous.</p>
+    <div class="hero-btns">
+      <a href="#produits" class="btn-primary">Voir les produits →</a>
+    <a href="#contact" class="btn-outline" onclick="window.open('https://wa.me/221773939230','_blank')">Commander via WhatsApp</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-val">500<span>+</span></div>
+        <div class="stat-lbl">Produits disponibles</div>
+      </div>
+      <div>
+        <div class="stat-val">48<span>h</span></div>
+        <div class="stat-lbl">Livraison Dakar</div>
+      </div>
+      <div>
+        <div class="stat-val">100<span>%</span></div>
+        <div class="stat-lbl">Satisfait ou remboursé</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="phone-card">
+      <div class="phone-card-top">
+        <div class="phone-icon">📱</div>
+        <div>
+          <div class="phone-name">iPhone 15 Pro</div>
+          <div class="phone-brand">Apple • Neuf</div>
+        </div>
+      </div>
+      <div class="phone-price">649 000 F</div>
+      <div class="phone-badge">✓ En stock</div>
+    </div>
+    <div class="notif-card">
+      <div class="notif-icon">✅</div>
+      <div>
+        <div class="notif-text">Commande confirmée</div>
+        <div class="notif-sub">Livraison demain à Dakar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="reveal">
+    <div class="section-label">Parcourir</div>
+    <div class="section-title">Nos <span>catégories</span></div>
+  </div>
+  <div class="cats-grid reveal">
+    <a class="cat-card" href="#produits" onclick="filterCat('phones')">
+      <div class="cat-icon">📱</div>
+      <div class="cat-name">Téléphones</div>
+      <div class="cat-count">Samsung, iPhone, Tecno</div>
+    </a>
+    <a class="cat-card" href="#produits" onclick="filterCat('laptops')">
+      <div class="cat-icon">💻</div>
+      <div class="cat-name">Ordinateurs</div>
+      <div class="cat-count">HP, Lenovo, Dell</div>
+    </a>
+    <a class="cat-card" href="#produits" onclick="filterCat('audio')">
+      <div class="cat-icon">🎧</div>
+      <div class="cat-name">Airpods & Son</div>
+      <div class="cat-count">Apple, Samsung, JBL</div>
+    </a>
+    <a class="cat-card" href="#produits">
+      <div class="cat-icon">🖨️</div>
+      <div class="cat-name">Imprimantes</div>
+      <div class="cat-count">HP, Epson, Canon</div>
+    </a>
+    <a class="cat-card" href="#produits" onclick="filterCat('accessories')">
+      <div class="cat-icon">📦</div>
+      <div class="cat-name">Accessoires</div>
+      <div class="cat-count">Coques, chargeurs...</div>
+    </a>
+    <a class="cat-card" href="#produits">
+      <div class="cat-icon">⌚</div>
+      <div class="cat-name">Montres</div>
+      <div class="cat-count">Smartwatches</div>
+    </a>
+  </div>
+</section>
+
+<!-- PRODUITS -->
+<section id="produits" style="background:var(--dark)">
+  <div class="products-header reveal">
+    <div>
+      <div class="section-label">Catalogue</div>
+      <div class="section-title" style="margin-bottom:0">Nos <span>produits</span></div>
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filterProds('all',this)">Tous</button>
+      <button class="ftab" onclick="filterProds('phones',this)">Téléphones</button>
+      <button class="ftab" onclick="filterProds('audio',this)">Audio</button>
+      <button class="ftab" onclick="filterProds('accessories',this)">Accessoires</button>
+      <button class="ftab" onclick="filterProds('laptops',this)">Ordinateurs</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+
+    <div class="prod-card reveal" data-cat="phones">
+      <div class="prod-img">📱<div class="prod-badge">Bestseller</div></div>
+      <div class="prod-info">
+        <div class="prod-name">Samsung Galaxy A54 5G</div>
+        <div class="prod-desc">6.4" · 128Go · Triple camera 50MP</div>
+        <div class="prod-footer">
+          <div>
+            <span class="prod-price-old">220 000 F</span>
+            <span class="prod-price">189 000 F</span>
+          </div>
+          <button class="add-btn" onclick="addCart(this, 'Samsung A54')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="audio">
+      <div class="prod-img">🎧<div class="prod-badge">Populaire</div></div>
+      <div class="prod-info">
+        <div class="prod-name">AirPods Pro 2e génération</div>
+        <div class="prod-desc">Réduction de bruit · 30h autonomie</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">74 900 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'AirPods Pro 2')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="accessories">
+      <div class="prod-img">📦</div>
+      <div class="prod-info">
+        <div class="prod-name">Coque iPhone 15 Pro Max</div>
+        <div class="prod-desc">Protection renforcée · Anti-chocs</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">4 900 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'Coque iPhone 15')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="laptops">
+      <div class="prod-img">💻<div class="prod-badge sale">Promo</div></div>
+      <div class="prod-info">
+        <div class="prod-name">Lenovo IdeaPad 3</div>
+        <div class="prod-desc">Intel i5 · 8Go RAM · SSD 256Go</div>
+        <div class="prod-footer">
+          <div>
+            <span class="prod-price-old">420 000 F</span>
+            <span class="prod-price">349 000 F</span>
+          </div>
+          <button class="add-btn" onclick="addCart(this, 'Lenovo IdeaPad 3')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="accessories">
+      <div class="prod-img">🔋</div>
+      <div class="prod-info">
+        <div class="prod-name">Powerbank 20 000mAh</div>
+        <div class="prod-desc">Charge rapide 65W · USB-C + USB-A</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">18 500 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'Powerbank 20000mAh')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="phones">
+      <div class="prod-img">📱</div>
+      <div class="prod-info">
+        <div class="prod-name">Tecno Spark 20 Pro</div>
+        <div class="prod-desc">6.78" · 256Go · Batterie 5000mAh</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">89 000 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'Tecno Spark 20')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="audio">
+      <div class="prod-img">🎵</div>
+      <div class="prod-info">
+        <div class="prod-name">JBL Charge 5</div>
+        <div class="prod-desc">Waterproof · 20h · Bluetooth 5.1</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">59 000 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'JBL Charge 5')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card reveal" data-cat="accessories">
+      <div class="prod-img">🖱️</div>
+      <div class="prod-info">
+        <div class="prod-name">Souris sans fil Logitech</div>
+        <div class="prod-desc">M185 · 12 mois autonomie</div>
+        <div class="prod-footer">
+          <div><span class="prod-price">12 000 F</span></div>
+          <button class="add-btn" onclick="addCart(this, 'Souris Logitech M185')">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<section>
+  <div class="promo-banner reveal">
+    <div class="promo-left">
+      <div class="promo-tag">🔥 Offre limitée</div>
+      <div class="promo-title">Jusqu'à -30%<br/>sur les accessoires</div>
+      <div class="promo-sub">Coques, chargeurs, écouteurs — profitez-en vite !</div>
+    </div>
+    <div class="promo-right">
+      <div class="countdown" id="countdown">
+        <div class="count-box"><div class="count-num" id="ch">00</div><div class="count-lbl">Heures</div></div>
+        <div class="count-box"><div class="count-num" id="cm">00</div><div class="count-lbl">Min</div></div>
+        <div class="count-box"><div class="count-num" id="cs">00</div><div class="count-lbl">Sec</div></div>
+      </div>
+      <a href="#contact" class="btn-primary">J'en profite →</a>
+    </div>
+  </div>
+</section>
+
+<!-- POURQUOI MAKON TECH -->
+<section style="background:var(--dark)">
+  <div class="reveal">
+    <div class="section-label">Nos engagements</div>
+    <div class="section-title">Pourquoi choisir <span>MAKON TECH</span> ?</div>
+  </div>
+  <div class="why-grid reveal">
+    <div class="why-card">
+      <div class="why-icon">🚀</div>
+      <div class="why-title">Livraison rapide</div>
+      <div class="why-desc">Dakar en 24-48h. Reste du Sénégal en 3-5 jours. Suivi de commande en temps réel via WhatsApp.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">✅</div>
+      <div class="why-title">Produits vérifiés</div>
+      <div class="why-desc">Chaque produit est contrôlé avant expédition. Garantie constructeur sur tous les appareils neufs.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💳</div>
+      <div class="why-title">Paiement flexible</div>
+      <div class="why-desc">Wave, Orange Money, Free Money, ou paiement à la livraison. Vous choisissez ce qui vous convient.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔄</div>
+      <div class="why-title">Satisfait ou remboursé</div>
+      <div class="why-desc">7 jours pour changer d'avis. Retours gratuits et remboursement complet sans question.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / COMMANDER -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-label">Commander</div>
+    <div class="section-title">Passez votre <span>commande</span></div>
+  </div>
+  <div class="contact-wrap reveal">
+    <div class="contact-info">
+      <h2>On vous répond en moins d'1 heure</h2>
+      <p>Envoyez-nous votre commande, on s'occupe de tout. Livraison partout au Sénégal, paiement à la livraison disponible.</p>
+      <div class="contact-ways">
+        <div class="cway">
+          <div class="cway-icon">📱</div>
+          <div>
+            <div class="cway-label">WhatsApp Business</div>
+            <div class="cway-val"><a href="https://wa.me/221773939230" target="_blank" style="color:var(--green)">+221 77 393 92 30</a></div>
+          </div>
+        </div>
+        <div class="cway">
+          <div class="cway-icon">📧</div>
+          <div>
+            <div class="cway-label">Email</div>
+            <div class="cway-val">makontech.sn@gmail.com</div>
+          </div>
+        </div>
+        <div class="cway">
+          <div class="cway-icon">📍</div>
+          <div>
+            <div class="cway-label">Localisation</div>
+            <div class="cway-val">Dakar, Sénégal</div>
+          </div>
+        </div>
+        <div class="cway">
+          <div class="cway-icon">⏰</div>
+          <div>
+            <div class="cway-label">Horaires</div>
+            <div class="cway-val">Lun – Sam : 8h – 20h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom & Nom</label>
+          <input type="text" placeholder="Mamadou Konteye"/>
+        </div>
+        <div class="form-group">
+          <label>Téléphone / WhatsApp</label>
+          <input type="tel" placeholder="+221 77 000 00 00"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Produit souhaité</label>
+        <select>
+          <option>Choisir un produit...</option>
+          <option>Samsung Galaxy A54 5G — 189 000 F</option>
+          <option>AirPods Pro 2 — 74 900 F</option>
+          <option>Coque iPhone — 4 900 F</option>
+          <option>Lenovo IdeaPad 3 — 349 000 F</option>
+          <option>Powerbank 20 000mAh — 18 500 F</option>
+          <option>JBL Charge 5 — 59 000 F</option>
+          <option>Autre (préciser ci-dessous)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Adresse de livraison</label>
+        <input type="text" placeholder="Quartier, ville, Sénégal"/>
+      </div>
+      <div class="form-group">
+        <label>Message (optionnel)</label>
+        <textarea placeholder="Précisions sur votre commande, couleur, quantité..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">
+        📦 Envoyer ma commande →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);display:inline-block"></span>
+        MAKON TECH
+      </div>
+      <div class="footer-desc">La boutique tech de référence au Sénégal. Téléphones, ordinateurs, accessoires au meilleur prix, livrés partout dans le pays.</div>
+      <div class="social-row">
+        <a class="social-btn" href="https://www.facebook.com/people/MAKON-TECH/61576557063900/" target="_blank" title="Facebook MAKON TECH">📘</a>
+        <a class="social-btn" href="https://www.instagram.com/makontech.sn" target="_blank" title="Instagram @makontech.sn">📸</a>
+        <a class="social-btn" href="#" title="TikTok">🎵</a>
+        <a class="social-btn" href="#" title="YouTube">▶️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Produits</h4>
+      <ul>
+        <li><a href="#">Téléphones</a></li>
+        <li><a href="#">Ordinateurs</a></li>
+        <li><a href="#">Airpods & Audio</a></li>
+        <li><a href="#">Imprimantes</a></li>
+        <li><a href="#">Accessoires</a></li>
+        <li><a href="#">Montres</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Informations</h4>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Livraison</a></li>
+        <li><a href="#">Retours</a></li>
+        <li><a href="#">Garantie</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Paiement</h4>
+      <ul>
+        <li><a href="#">Wave</a></li>
+        <li><a href="#">Orange Money</a></li>
+        <li><a href="#">Free Money</a></li>
+        <li><a href="#">À la livraison</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 <span>MAKON TECH</span> — Mamadou Konteye. Tous droits réservés.</p>
+    <p>Fait avec ❤️ à <span>Dakar, Sénégal</span></p>
+  </div>
+</footer>
+
+<script>
+  /* ── CURSOR ── */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px'},60);
+  });
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='50px';ring.style.height='50px';});
+    el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';});
+  });
+
+  /* ── MOBILE MENU ── */
+  function toggleMenu(){
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  /* ── REVEAL ON SCROLL ── */
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); } });
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  /* ── FILTER PRODUCTS ── */
+  function filterProds(cat, btn){
+    document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.prod-card').forEach(c=>{
+      c.classList.toggle('hidden', cat!=='all' && c.dataset.cat!==cat);
+    });
+  }
+  function filterCat(cat){
+    const btn = [...document.querySelectorAll('.ftab')].find(b=>b.onclick&&b.onclick.toString().includes(cat));
+    document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.prod-card').forEach(c=>{
+      c.classList.toggle('hidden', c.dataset.cat!==cat);
+    });
+    const tabBtn = [...document.querySelectorAll('.ftab')].find(b=>{
+      const fn = b.getAttribute('onclick')||'';
+      return fn.includes("'"+cat+"'");
+    });
+    if(tabBtn) tabBtn.classList.add('active');
+  }
+
+  /* ── CART ── */
+  let cartN = 0;
+  function addCart(btn, name){
+    cartN++;
+    const el = document.getElementById('cartCount');
+    el.textContent = cartN;
+    el.classList.add('visible');
+    btn.textContent = '✓';
+    btn.style.background = '#00e5a0';
+    setTimeout(()=>{ btn.textContent='+'; btn.style.background=''; }, 1200);
+    showToast(name);
+  }
+  function openCart(){
+    if(cartN===0){ showToast('Votre panier est vide', true); return; }
+    showToast(cartN+' article(s) dans le panier');
+  }
+  let toastTimer;
+  function showToast(msg, empty=false){
+    const t = document.getElementById('toast');
+    t.querySelector('.toast-text').textContent = msg;
+    t.querySelector('.toast-icon').textContent = empty ? '🛒' : '✅';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+  }
+
+  /* ── FORM SUBMIT ── */
+  function submitForm(){
+    showToast('Commande envoyée ! On vous contacte bientôt 🚀');
+  }
+
+  /* ── COUNTDOWN ── */
+  function countdown(){
+    const end = new Date();
+    end.setHours(23,59,59,0);
+    const diff = end - new Date();
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('ch').textContent = String(h).padStart(2,'0');
+    document.getElementById('cm').textContent = String(m).padStart(2,'0');
+    document.getElementById('cs').textContent = String(s).padStart(2,'0');
+  }
+  countdown(); setInterval(countdown, 1000);
+</script>
+</body>
+</html>
